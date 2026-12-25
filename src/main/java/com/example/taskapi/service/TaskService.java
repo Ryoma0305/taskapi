@@ -7,6 +7,7 @@ import com.example.taskapi.entity.TaskStatus;
 import com.example.taskapi.exception.TaskNotFoundException;
 import com.example.taskapi.repository.TaskRepository;
 import java.util.List;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -20,7 +21,7 @@ public class TaskService {
     }
 
     public List<TaskResponse> findAll() {
-        return taskRepository.findAll().stream()
+        return taskRepository.findAll(Sort.by("id")).stream()
                 .map(TaskResponse::from)
                 .toList();
     }
@@ -44,13 +45,13 @@ public class TaskService {
     @Transactional
     public void delete(Long id) {
         if (!taskRepository.existsById(id)) {
-            throw new TaskNotFoundException(id);
+            throw new TaskNotFoundException();
         }
         taskRepository.deleteById(id);
     }
 
     private Task getTask(Long id) {
         return taskRepository.findById(id)
-                .orElseThrow(() -> new TaskNotFoundException(id));
+                .orElseThrow(TaskNotFoundException::new);
     }
 }

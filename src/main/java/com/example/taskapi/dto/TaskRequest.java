@@ -10,7 +10,8 @@ public record TaskRequest(
         String content,
 
         @NotBlank(message = "ステータスを入力してください。")
-        @Pattern(regexp = "TODO|IN_PROGRESS|DONE",
+        // 空白のみの場合は@NotBlankだけがエラーになるよう、ここでは許可する
+        @Pattern(regexp = "\\s*|TODO|IN_PROGRESS|DONE",
                 message = "ステータスはTODO、IN_PROGRESS、DONEのいずれかを入力してください。")
         String status
 ) {
