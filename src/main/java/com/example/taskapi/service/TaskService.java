@@ -20,25 +20,27 @@ public class TaskService {
         this.taskRepository = taskRepository;
     }
 
+    @Transactional(readOnly = true)
     public List<TaskResponse> findAll() {
         return taskRepository.findAll(Sort.by("id")).stream()
                 .map(TaskResponse::from)
                 .toList();
     }
 
+    @Transactional(readOnly = true)
     public TaskResponse findById(Long id) {
         return TaskResponse.from(getTask(id));
     }
 
     @Transactional
     public TaskResponse create(TaskRequest request) {
-        Task task = Task.create(request.content(), TaskStatus.valueOf(request.status()));
+        Task task = Task.create(request.content(), TaskStatus.from(request.status()));
         return TaskResponse.from(taskRepository.save(task));
     }
 
     @Transactional
     public TaskResponse update(Long id, TaskRequest request) {
-        Task updated = getTask(id).update(request.content(), TaskStatus.valueOf(request.status()));
+        Task updated = getTask(id).update(request.content(), TaskStatus.from(request.status()));
         return TaskResponse.from(taskRepository.save(updated));
     }
 
